@@ -12,5 +12,9 @@
   "extends": [
     "github>moritzbrantner/coding-agent-conventions"
   ],
-  "platformAutomerge": true
+  "platformAutomerge": true,
+  "cargo": {
+    "description": "moenarch-audio-analysis-processing is not on crates.io, so the workspace only resolves in source mode (scripts/source-deps) and Renovate cannot regenerate Cargo.lock for any Cargo update (#62). Remove once audio-analysis publishes that crate.",
+    "enabled": false
+  }
 }
