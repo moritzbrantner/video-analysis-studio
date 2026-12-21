@@ -1,5 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>moritzbrantner/coding-agent-conventions"
+  ],
   "packageRules": [
     {
       "matchPackageNames": [
@@ -7,10 +10,27 @@
         "@vitejs/plugin-react"
       ],
       "groupName": "Vite and React plugin"
+    },
+    {
+      "description": "These moenarch crates are not published to crates.io yet; they resolve only through source-mode activation (.coding-tooling.source-deps.json), so crates.io lookups fail ('Package lookup failures'). Remove this rule once a normal release publishes them.",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchPackageNames": [
+        "moenarch-audio-analysis-processing",
+        "moenarch-video-analysis-data",
+        "moenarch-video-analysis-recognition",
+        "moenarch-video-analysis-segmentation"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Renovate cannot regenerate Cargo.lock here while workspace crates are unpublished (cargo: no matching package named moenarch-audio-analysis-processing). In-range Cargo updates only change Cargo.lock, so each one ended as an empty commit ('Detected empty commit - aborting git push'). 'replace' proposes only updates that change Cargo.toml; refresh the lockfile in source mode. Remove once the crates are published.",
+      "matchManagers": [
+        "cargo"
+      ],
+      "rangeStrategy": "replace"
     }
-  ],
-  "extends": [
-    "github>moritzbrantner/coding-agent-conventions"
   ],
   "platformAutomerge": true
 }
