@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "com.moritzbrantner.video-analysis-studio",
   "build": {
-    "beforeDevCommand": "bun run --cwd ../ui dev -- --host 0.0.0.0 --port 8702 --strictPort",
+    "beforeDevCommand": "bun run --cwd ../ui dev",
     "devUrl": "http://127.0.0.1:8702",
     "beforeBuildCommand": "bun run --cwd ../ui build",
     "frontendDist": "../../ui/dist"

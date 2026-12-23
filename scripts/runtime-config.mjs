@@ -2,32 +2,34 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
+import { isIP } from "node:net";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(scriptDir, "..");
+export const repoRoot = path.resolve(scriptDir, "..");
 const runtimeConfigPath = path.join(repoRoot, "config", "runtime.json");
 const defaultDevApiTokenPath = path.join(repoRoot, "studio-data", "dev-api-token");
 
-export function readRuntimeConfig() {
-  const raw = JSON.parse(readFileSync(runtimeConfigPath, "utf8"));
-  validateRuntimeConfig(raw);
-  return raw;
+/** Reads config/runtime.json, the owner of the development hosts and ports. */
+export function readRuntimeConfig(configPath = runtimeConfigPath) {
+  try {
+    const value = JSON.parse(readFileSync(configPath, "utf8"));
+    validateRuntimeConfig(value);
+    return value;
+  } catch (error) {
+    throw new Error(`invalid runtime config ${configPath}: ${error.message}`, { cause: error });
+  }
 }
 
 export function studioApiBaseUrl(config = readRuntimeConfig()) {
-  return `http://${config.api.host}:${config.api.port}`;
+  return `http://${browserHost(config.api.host)}:${config.api.port}`;
 }
 
 export function uiDevUrl(config = readRuntimeConfig()) {
-  return `http://${resolveLoopbackHost(config.ui.host)}:${config.ui.devPort}`;
+  return `http://${browserHost(config.ui.host)}:${config.ui.devPort}`;
 }
 
-export function uiBaseUrl(config = readRuntimeConfig()) {
-  return `http://${config.ui.e2eHost}:${config.ui.e2ePort}`;
-}
-
-export function runtimeConfigFilePath() {
-  return runtimeConfigPath;
+export function uiE2eUrl(config = readRuntimeConfig()) {
+  return `http://${browserHost(config.ui.e2eHost)}:${config.ui.e2ePort}`;
 }
 
 export function devApiTokenFilePath() {
@@ -52,15 +54,17 @@ export function readOrCreateDevApiToken(tokenPath = defaultDevApiTokenPath) {
 }
 
 function validateRuntimeConfig(value) {
-  assertRecord(value, "runtime config");
-  assertRecord(value.api, "runtime config api");
-  assertRecord(value.ui, "runtime config ui");
-  assertString(value.api.host, "runtime config api.host");
-  assertPort(value.api.port, "runtime config api.port");
-  assertString(value.ui.host, "runtime config ui.host");
-  assertPort(value.ui.devPort, "runtime config ui.devPort");
-  assertString(value.ui.e2eHost, "runtime config ui.e2eHost");
-  assertPort(value.ui.e2ePort, "runtime config ui.e2ePort");
+  assertRecord(value, "the file");
+  assertRecord(value.api, "api");
+  assertRecord(value.ui, "ui");
+  if (typeof value.api.host !== "string" || isIP(value.api.host) === 0) {
+    throw new Error("api.host must be an IP address");
+  }
+  assertPort(value.api.port, "api.port");
+  assertString(value.ui.host, "ui.host");
+  assertPort(value.ui.devPort, "ui.devPort");
+  assertString(value.ui.e2eHost, "ui.e2eHost");
+  assertPort(value.ui.e2ePort, "ui.e2ePort");
 }
 
 function assertRecord(value, label) {
@@ -81,7 +85,8 @@ function assertPort(value, label) {
   }
 }
 
-function resolveLoopbackHost(host) {
+/** Host name a browser uses to reach a server bound to `host`. */
+function browserHost(host) {
   if (host === "0.0.0.0") {
     return "127.0.0.1";
   }

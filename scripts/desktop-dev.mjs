@@ -1,29 +1,11 @@
 import { spawn } from "node:child_process";
 
-import { readOrCreateDevApiToken, readRuntimeConfig, uiDevUrl } from "./runtime-config.mjs";
+import { readOrCreateDevApiToken, readRuntimeConfig, repoRoot, uiDevUrl } from "./runtime-config.mjs";
 
 const config = readRuntimeConfig();
 const apiToken = readOrCreateDevApiToken();
-const beforeDevCommand = [
-  "bun",
-  "run",
-  "--cwd",
-  "../ui",
-  "dev",
-  "--",
-  "--host",
-  config.ui.host,
-  "--port",
-  String(config.ui.devPort),
-  "--strictPort",
-].join(" ");
-
-const tauriConfig = JSON.stringify({
-  build: {
-    beforeDevCommand,
-    devUrl: uiDevUrl(config),
-  },
-});
+// The UI dev server takes its host and port from the runtime config itself.
+const tauriConfig = JSON.stringify({ build: { devUrl: uiDevUrl(config) } });
 
 const desktopProcess = spawn(
   "bun",
@@ -39,7 +21,7 @@ const desktopProcess = spawn(
   ],
   {
     stdio: "inherit",
-    cwd: process.cwd(),
+    cwd: repoRoot,
     env: {
       ...process.env,
       STUDIO_API_TOKEN: apiToken,

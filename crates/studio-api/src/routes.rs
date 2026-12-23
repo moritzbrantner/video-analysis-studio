@@ -44,6 +44,7 @@ pub fn build_app(manager: RunManager) -> Router {
 #[derive(Debug, Clone, Default)]
 pub struct ApiOptions {
     pub auth_token: Option<String>,
+    /// Browser origins that may call the API; empty allows none.
     pub allowed_origins: Vec<String>,
 }
 
@@ -121,17 +122,8 @@ fn cors_layer(allowed_origins: &[String]) -> CorsLayer {
         .iter()
         .filter_map(|origin| HeaderValue::from_str(origin).ok())
         .collect();
-    let allow_origin = if origins.is_empty() {
-        AllowOrigin::list([
-            HeaderValue::from_static("http://127.0.0.1:8702"),
-            HeaderValue::from_static("http://localhost:8702"),
-            HeaderValue::from_static("http://127.0.0.1:4173"),
-        ])
-    } else {
-        AllowOrigin::list(origins)
-    };
     CorsLayer::new()
-        .allow_origin(allow_origin)
+        .allow_origin(AllowOrigin::list(origins))
         .allow_methods([
             Method::GET,
             Method::HEAD,
