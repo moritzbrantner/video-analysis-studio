@@ -1,6 +1,5 @@
 import {
   type Dispatch,
-  type ReactNode,
   type SetStateAction,
   useEffect,
   useMemo,
@@ -48,7 +47,7 @@ import {
   validateDataSourceId,
 } from "./types";
 import { CreateDataSourceWizard } from "./CreateDataSourceWizard";
-import { Field } from "./Field";
+import { Field, ReadOnlyValue } from "./Field";
 import { TypeContractPicker } from "./TypeContractPicker";
 import { dataSourceKinds } from "./kindFields";
 
@@ -852,12 +851,6 @@ export function DataSourcesPage({
         </Panel>
       </div>
     </section>
-  );
-}
-
-export function ReadOnlyValue({ children }: { children: ReactNode }) {
-  return (
-    <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700">{children}</div>
   );
 }
 

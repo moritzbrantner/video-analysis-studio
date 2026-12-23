@@ -11,7 +11,7 @@ import {
   normalizeDataSourceId,
   type DataSourcePopulationMode,
 } from "./types";
-import { Field } from "./Field";
+import { Field, ReadOnlyValue } from "./Field";
 import { TypeContractPicker } from "./TypeContractPicker";
 import {
   dataSourceKinds,
@@ -23,7 +23,6 @@ import {
   inlineBodyHint,
   inlineBodyPlaceholder,
 } from "./kindFields";
-import { ReadOnlyValue } from "./page";
 
 export function CreateDataSourceWizard({
   step,
