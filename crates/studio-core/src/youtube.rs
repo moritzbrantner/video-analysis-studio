@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use audio_analysis_processing::AudioEnergyAnalyzer;
+use model_runtime::{DownloadedModel, HuggingFaceModelSpec, ModelTask};
 use serde::{Deserialize, Serialize};
-use text_analysis_features::TranscriptHeuristicAnalyzer;
 use text_analysis_transcription::{segment_to_owned_text_segment, TranscriptSegment};
 use video_analysis_core::{
     AnalysisEvent, BoundingBox, Observation, ObservationKind, RealtimeVideoPipeline,
@@ -17,10 +17,7 @@ use video_analysis_data::{
 use video_analysis_detectors::ContentDetector;
 use video_analysis_ffmpeg::{FfmpegAudioSource, FfmpegAudioSourceOptions, FfmpegVideoSource};
 use video_analysis_ingest::{AudioFrameSource, VideoFrameSource};
-use video_analysis_models::{
-    DownloadedModel, ExternalCommandModel, HuggingFaceModelSpec, ModelTask, ModelTextAnalyzer,
-    ModelVideoAnalyzer,
-};
+use video_analysis_models::{ExternalCommandModel, ModelVideoAnalyzer};
 
 use crate::error::{Result, StudioError};
 use crate::media::{validate_local_file, validate_youtube_url};
@@ -33,11 +30,12 @@ use crate::report::{
 };
 use crate::run_manager::{RunCancellationToken, WorkflowProgress};
 use crate::system::resolve_command;
+use crate::transcript_events::TranscriptAnalyzer;
 use crate::workflow_support::{
     display_path, download_youtube_video, download_youtube_video_to_dir, transcribe_media,
     write_json_report,
 };
-pub use text_analysis_transcription::{WhisperCppConfig, WhisperCppModel};
+use text_analysis_transcription::WhisperCppConfig;
 
 pub const DEFAULT_SCENE_THRESHOLD: f32 = 27.0;
 pub const DEFAULT_MIN_SCENE_LEN: u64 = 15;
@@ -1481,20 +1479,16 @@ fn analyze_transcript_text(
         });
     }
 
-    let mut builder =
-        video_analysis_core::TextPipeline::builder().analyzer(TranscriptHeuristicAnalyzer);
-    if let Some(command) = &request.models.text {
-        let backend = ExternalCommandModel::new(
+    let mut analyzer = TranscriptAnalyzer::new(request.models.text.as_ref().map(|command| {
+        ExternalCommandModel::new(
             &command.command,
             downloaded_external_model(
                 "text-command",
                 ModelTask::Custom("text_classification".to_string()),
             ),
         )
-        .args(command.args.clone());
-        builder = builder.analyzer(ModelTextAnalyzer::new("transcript_text_model", backend));
-    }
-    let mut pipeline = builder.build()?;
+        .args(command.args.clone())
+    }));
 
     for segment in &transcription.segments {
         let owned = segment_to_owned_text_segment(&TranscriptSegment {
@@ -1513,14 +1507,13 @@ fn analyze_transcript_text(
             DataRecord::text_segment("transcript", &segment_ref),
             data_buckets,
         )?;
-        pipeline.process_segment(owned)?;
+        analyzer.process_segment(&segment_ref)?;
     }
 
-    let result = pipeline.finish_analysis()?;
     Ok(TextReport {
         status: "completed".to_string(),
-        segments_processed: result.segments_processed,
-        events: result.events.iter().map(event_report).collect(),
+        segments_processed: transcription.segments.len() as u64,
+        events: analyzer.events().iter().map(event_report).collect(),
         message: None,
     })
 }

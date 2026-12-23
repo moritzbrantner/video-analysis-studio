@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Check out the sibling repositories of .coding-tooling.source-deps.json at their
+# pinned revisions. Existing checkouts are only compared, never changed.
+set -euo pipefail
+
+root="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
+cd "$root"
+
+status=0
+while IFS=$'\t' read -r git_url rev local_path; do
+  if [[ ! -e "$local_path" ]]; then
+    git init --quiet "$local_path"
+    git -C "$local_path" remote add origin "$git_url"
+    git -C "$local_path" fetch --quiet --depth=1 origin "$rev"
+    git -C "$local_path" checkout --quiet --detach FETCH_HEAD
+    printf 'fetched %s at %s\n' "$local_path" "$rev"
+  elif [[ "$(git -C "$local_path" rev-parse HEAD)" == "$rev" ]]; then
+    printf 'ok      %s at %s\n' "$local_path" "$rev"
+  else
+    printf 'error: %s is at %s, but the source graph pins %s\n' \
+      "$local_path" "$(git -C "$local_path" rev-parse HEAD)" "$rev" >&2
+    status=1
+  fi
+done < <(jq -r '.cargo.repositories[] | [.git, .rev, .localPath] | @tsv' .coding-tooling.source-deps.json)
+exit "$status"

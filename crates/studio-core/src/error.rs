@@ -36,3 +36,14 @@ impl From<video_analysis_core::DetectError> for StudioError {
         }
     }
 }
+
+impl From<model_runtime::ModelRuntimeError> for StudioError {
+    fn from(value: model_runtime::ModelRuntimeError) -> Self {
+        match value {
+            model_runtime::ModelRuntimeError::InvalidArgument(message) => {
+                Self::InvalidRequest(message)
+            }
+            other => Self::Workflow(other.to_string()),
+        }
+    }
+}

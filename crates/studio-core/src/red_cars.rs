@@ -4,14 +4,14 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use model_runtime::{DownloadedModel, ModelBundle, ModelBundleStore};
 use serde::{Deserialize, Serialize};
 use video_analysis_core::{BoundingBox, ObservationKind, RealtimeVideoPipeline, VideoFrame};
 use video_analysis_detectors::ContentDetector;
 use video_analysis_ffmpeg::FfmpegVideoSource;
 use video_analysis_ingest::VideoFrameSource;
 use video_analysis_models::{
-    normalize_predictions, DownloadedModel, ExternalCommandModel, ModelBundle, ModelBundleStore,
-    PredictionRepairOptions, VisionModelBackend,
+    normalize_predictions, ExternalCommandModel, PredictionRepairOptions, VisionModelBackend,
 };
 use video_analysis_segmentation::default_sam2_model_spec;
 

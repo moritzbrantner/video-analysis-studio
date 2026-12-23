@@ -1,4 +1,3 @@
-extern crate self as text_analysis_features;
 extern crate self as text_analysis_transcription;
 
 use std::path::Path;
@@ -8,9 +7,7 @@ pub use audio_analysis_transcription::{
     WhisperCppError, WhisperCppModel, WhisperCppPhase, WhisperCppProgressEvent,
     WhisperCppTranscription,
 };
-pub use text_transcripts::{
-    segment_to_owned_text_segment, write_srt, TranscriptHeuristicAnalyzer, TranscriptSegment,
-};
+pub use text_transcripts::{segment_to_owned_text_segment, write_srt, TranscriptSegment};
 
 /// Compatibility bridge for the studio's pre-extraction transcription imports.
 /// New transcription runtime behavior is owned by `audio-analysis`, while text
@@ -43,6 +40,7 @@ mod subtitles;
 mod system;
 #[cfg(test)]
 mod test_support;
+mod transcript_events;
 mod workflow_catalog;
 mod workflow_support;
 mod youtube;
