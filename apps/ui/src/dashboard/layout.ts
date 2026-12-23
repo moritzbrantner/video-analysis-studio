@@ -383,10 +383,6 @@ export function widgetIdsForLayout(layout: DashboardLayout): DashboardWidgetId[]
   return layout.type === "widget" ? [layout.id] : layout.children.flatMap(widgetIdsForLayout);
 }
 
-export function dashboardWidgetIdsForLayout(layout: DashboardLayout): DashboardWidgetId[] {
-  return widgetIdsForLayout(layout);
-}
-
 export function normalizeSizes(sizes: number[], count: number): number[] {
   const next = Array.from({ length: count }, (_, index) => (Number.isFinite(sizes[index]) ? sizes[index] : 1));
   const total = next.reduce((sum, size) => sum + size, 0);
@@ -400,10 +396,6 @@ function createSplitId(): string {
 
 export function widgetLabel(widgetId: DashboardWidgetId): string {
   return widgetOptions.find((option) => option.id === widgetId)?.label ?? widgetId;
-}
-
-export function dashboardWidgetLabel(widgetId: DashboardWidgetId): string {
-  return widgetLabel(widgetId);
 }
 
 export function formatDashboardDataKind(kind: DashboardDataKind): string {

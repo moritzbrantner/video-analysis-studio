@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { StudioReport } from "../index";
 import { isSongAnalysisReport, isSubtitleGenerationReport, isYoutubeCollectionReport } from "../api/client";
+import { CloseIcon, RefreshIcon } from "../shared/icons";
 import { useVideoSelectionState, type VideoSelectionControls } from "./video-selection";
 import { renderWidget, reportForVideoSelection } from "./ResultWidget";
 import {
@@ -541,24 +542,6 @@ function GripIcon({ className }: { className?: string }) {
       <circle cx="13" cy="10" r="1.2" />
       <circle cx="7" cy="15" r="1.2" />
       <circle cx="13" cy="15" r="1.2" />
-    </svg>
-  );
-}
-
-function RefreshIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className={className}>
-      <path d="M16 6v4h-4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M15.1 10A5.5 5.5 0 1 1 13.7 6.3L16 8.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function CloseIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className={className}>
-      <path d="m5 5 10 10" strokeLinecap="round" />
-      <path d="m15 5-10 10" strokeLinecap="round" />
     </svg>
   );
 }

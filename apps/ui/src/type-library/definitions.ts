@@ -1,5 +1,6 @@
 import type { WorkflowTypeSpec } from "../api/client";
 import { parseWorkflowTypeScriptType } from "../workflowTypeScript";
+import { isRecord } from "../shared/utils";
 
 const typeLibraryStorageKey = "video-analysis.typeLibrary.v1";
 const devTypeDefinitionTimestamp = "2026-05-02T00:00:00.000Z";
@@ -143,10 +144,6 @@ function isStoredTypeDefinition(value: unknown): value is StoredTypeDefinition {
     typeof value.createdAt === "string" &&
     typeof value.updatedAt === "string"
   );
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
 function combinedDefinitionSource(peers: TypeDefinition[], name: string, source: string): string {

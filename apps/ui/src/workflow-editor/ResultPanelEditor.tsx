@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import {
   dashboardWidgetOptionsForReportKind,
-  dashboardWidgetIdsForLayout,
+  widgetIdsForLayout,
   type DashboardWidgetId,
   type DashboardDataKind,
-  dashboardWidgetLabel,
+  widgetLabel,
 } from "../dashboard/layout";
 import type { TypeDefinition } from "../type-library/definitions";
 import type { DataSourceEntry, WorkflowKindId } from "../run/types";
@@ -43,7 +43,7 @@ export function WorkflowResultPanelEditor({
 }) {
   const reportKind = workflowReportKind(workflowKind);
   const options = dashboardWidgetOptionsForReportKind(reportKind);
-  const componentIds = dashboardWidgetIdsForLayout(panel.layout);
+  const componentIds = widgetIdsForLayout(panel.layout);
   const availableOptions = options.filter((option) => !componentIds.includes(option.id));
   const [componentDraft, setComponentDraft] = useState<DashboardWidgetId>(availableOptions[0]?.id ?? options[0]?.id ?? "summary");
   const bindingSummaries = resultPanelBindingSummaries(panel, nodes, dataSources, typeDefinitions);
@@ -146,7 +146,7 @@ export function WorkflowResultPanelEditor({
             <div key={componentId} className="rounded-md border border-zinc-200 bg-white p-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0 truncate text-xs font-semibold text-zinc-900">
-                  {dashboardWidgetLabel(componentId)}
+                  {widgetLabel(componentId)}
                 </div>
                 <button
                   type="button"

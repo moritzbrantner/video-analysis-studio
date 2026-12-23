@@ -15,12 +15,14 @@ import {
   isYoutubeCollectionRunRequest,
   isYoutubeRunRequest,
 } from "./runGuards";
-import type { ImageSimilarityRunRequest, WorkflowKindId } from "./types";
+import type { WorkflowKindId, WorkflowRunRequest } from "./types";
 import { isWorkflowKindId, workflowKindName } from "./workflowKinds";
 import { isRecord } from "../shared/utils";
 import { savedWorkflowRunsStorageKey } from "../workflow-editor/constants";
 import { createWorkflowRunId } from "../workflow-editor/ids";
 import type { SavedWorkflow, SavedWorkflowRun } from "../workflow-editor/types";
+
+export const maxSavedWorkflowRuns = 50;
 
 export function loadSavedWorkflowRuns(): SavedWorkflowRun[] {
   if (typeof window === "undefined") {
@@ -35,7 +37,7 @@ export function loadSavedWorkflowRuns(): SavedWorkflowRun[] {
     if (!Array.isArray(parsed)) {
       return [];
     }
-    return parsed.filter(isSavedWorkflowRun).slice(0, 50);
+    return parsed.filter(isSavedWorkflowRun).slice(0, maxSavedWorkflowRuns);
   } catch {
     return [];
   }
@@ -45,12 +47,12 @@ export function persistSavedWorkflowRuns(runs: SavedWorkflowRun[]) {
   if (typeof window === "undefined") {
     return;
   }
-  window.localStorage.setItem(savedWorkflowRunsStorageKey, JSON.stringify(runs.slice(0, 50)));
+  window.localStorage.setItem(savedWorkflowRunsStorageKey, JSON.stringify(runs.slice(0, maxSavedWorkflowRuns)));
 }
 
 export function createSavedWorkflowRun(
   workflow: SavedWorkflow,
-  request: YoutubeRunRequest | VideoRedCarsRunRequest | YoutubeCollectionRunRequest | SongAnalysisRunRequest | SubtitleGenerationRunRequest | ImageSimilarityRunRequest,
+  request: WorkflowRunRequest,
   inputSummary: string,
 ): SavedWorkflowRun {
   const createdAt = new Date().toISOString();
@@ -94,7 +96,7 @@ export function mergeBackendWorkflowRuns(
   });
   const backendIds = new Set(records.map((record) => record.run_id));
   const legacyLocalRuns = localRuns.filter((run) => !run.backendRunId || !backendIds.has(run.backendRunId));
-  return [...backendRuns, ...legacyLocalRuns].slice(0, 50);
+  return [...backendRuns, ...legacyLocalRuns].slice(0, maxSavedWorkflowRuns);
 }
 
 function savedWorkflowRunFromBackendRecord(record: RunRecord, workflows: SavedWorkflow[]): SavedWorkflowRun {
@@ -136,7 +138,7 @@ function workflowKindIdFromRunRecord(record: RunRecord): WorkflowKindId {
 function placeholderRunRequest(
   kind: WorkflowKindId,
   workDir: string,
-): YoutubeRunRequest | VideoRedCarsRunRequest | YoutubeCollectionRunRequest | SongAnalysisRunRequest | SubtitleGenerationRunRequest | ImageSimilarityRunRequest {
+): WorkflowRunRequest {
   const source = { kind: "local_file" as const, path: "" };
   switch (kind) {
     case "video-red-cars":
