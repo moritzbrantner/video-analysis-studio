@@ -1,74 +1,124 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "cargo": {
     "configPath": ".cargo/source-deps.toml",
     "localOnly": true,
-    "patches": [
+    "repositories": [
       {
-        "package": "moenarch-audio-analysis-processing",
         "git": "https://github.com/moritzbrantner/audio-analysis",
-        "rev": "8dd92cbcc77e5270f471117c59d56e0593ab7e32",
-        "localPath": "../audio-analysis/crates/audio/audio-analysis-processing"
+        "rev": "13db889e769ec80591a9a4b931fc53eb7b6c7748",
+        "localPath": "../audio-analysis",
+        "packages": [
+          {
+            "package": "moenarch-audio-analysis-processing",
+            "path": "crates/audio/audio-analysis-processing"
+          },
+          {
+            "package": "moenarch-audio-analysis-recognition",
+            "path": "crates/audio/audio-analysis-recognition"
+          },
+          {
+            "package": "moenarch-audio-analysis-transcription",
+            "path": "crates/audio/audio-analysis-transcription"
+          }
+        ]
       },
       {
-        "package": "moenarch-audio-analysis-recognition",
-        "git": "https://github.com/moritzbrantner/audio-analysis",
-        "rev": "8dd92cbcc77e5270f471117c59d56e0593ab7e32",
-        "localPath": "../audio-analysis/crates/audio/audio-analysis-recognition"
-      },
-      {
-        "package": "moenarch-audio-analysis-transcription",
-        "git": "https://github.com/moritzbrantner/audio-analysis",
-        "rev": "8dd92cbcc77e5270f471117c59d56e0593ab7e32",
-        "localPath": "../audio-analysis/crates/audio/audio-analysis-transcription"
-      },
-      {
-        "package": "moenarch-text-transcripts",
         "git": "https://github.com/moritzbrantner/nlp-stack",
-        "rev": "057689ca1df031d677f4afd9d65eed181c6fca06",
-        "localPath": "../nlp-stack/crates/text/text-transcripts"
+        "rev": "90560003d8beced9f6d1e6d049b2787782832921",
+        "localPath": "../nlp-stack",
+        "packages": [
+          {
+            "package": "moenarch-text-core",
+            "path": "crates/text/text-core"
+          },
+          {
+            "package": "moenarch-text-transcripts",
+            "path": "crates/text/text-transcripts"
+          }
+        ]
       },
       {
-        "package": "moenarch-video-analysis-core",
         "git": "https://github.com/moritzbrantner/visual-analysis",
-        "rev": "d341c668f1baa14cd3d4e99c8ce8f5d39e43a974",
-        "localPath": "../visual-analysis/crates/video/video-analysis-core"
+        "rev": "8f24f2aa33005e9a1cad9d71027db70b5ac5fbf0",
+        "localPath": "../visual-analysis",
+        "packages": [
+          {
+            "package": "moenarch-video-analysis-core",
+            "path": "crates/video/video-analysis-core"
+          },
+          {
+            "package": "moenarch-video-analysis-data",
+            "path": "crates/video/video-analysis-data"
+          },
+          {
+            "package": "moenarch-video-analysis-detectors",
+            "path": "crates/video/video-analysis-detectors"
+          },
+          {
+            "package": "moenarch-video-analysis-ffmpeg",
+            "path": "crates/video/video-analysis-ffmpeg"
+          },
+          {
+            "package": "moenarch-video-analysis-ingest",
+            "path": "crates/video/video-analysis-ingest"
+          },
+          {
+            "package": "moenarch-video-analysis-recognition",
+            "path": "crates/video/video-analysis-recognition"
+          },
+          {
+            "package": "moenarch-video-analysis-segmentation",
+            "path": "crates/video/video-analysis-segmentation"
+          }
+        ]
       },
       {
-        "package": "moenarch-video-analysis-data",
-        "git": "https://github.com/moritzbrantner/visual-analysis",
-        "rev": "d341c668f1baa14cd3d4e99c8ce8f5d39e43a974",
-        "localPath": "../visual-analysis/crates/video/video-analysis-data"
-      },
-      {
-        "package": "moenarch-video-analysis-detectors",
-        "git": "https://github.com/moritzbrantner/visual-analysis",
-        "rev": "d341c668f1baa14cd3d4e99c8ce8f5d39e43a974",
-        "localPath": "../visual-analysis/crates/video/video-analysis-detectors"
-      },
-      {
-        "package": "moenarch-video-analysis-ffmpeg",
-        "git": "https://github.com/moritzbrantner/visual-analysis",
-        "rev": "d341c668f1baa14cd3d4e99c8ce8f5d39e43a974",
-        "localPath": "../visual-analysis/crates/video/video-analysis-ffmpeg"
-      },
-      {
-        "package": "moenarch-video-analysis-ingest",
-        "git": "https://github.com/moritzbrantner/visual-analysis",
-        "rev": "d341c668f1baa14cd3d4e99c8ce8f5d39e43a974",
-        "localPath": "../visual-analysis/crates/video/video-analysis-ingest"
-      },
-      {
-        "package": "moenarch-video-analysis-recognition",
-        "git": "https://github.com/moritzbrantner/visual-analysis",
-        "rev": "d341c668f1baa14cd3d4e99c8ce8f5d39e43a974",
-        "localPath": "../visual-analysis/crates/video/video-analysis-recognition"
-      },
-      {
-        "package": "moenarch-video-analysis-segmentation",
-        "git": "https://github.com/moritzbrantner/visual-analysis",
-        "rev": "d341c668f1baa14cd3d4e99c8ce8f5d39e43a974",
-        "localPath": "../visual-analysis/crates/video/video-analysis-segmentation"
+        "git": "https://github.com/moritzbrantner/moenarch-foundation",
+        "rev": "54f95d83963696f682d2ff6cf68020115fe9e2a4",
+        "localPath": "../moenarch-foundation",
+        "packages": [
+          {
+            "package": "moenarch-audio-contracts",
+            "path": "crates/audio/audio-contracts"
+          },
+          {
+            "package": "moenarch-numbers-core",
+            "path": "crates/data/numbers-core"
+          },
+          {
+            "package": "moenarch-tensor-data",
+            "path": "crates/data/tensor-data"
+          },
+          {
+            "package": "moenarch-math-geometry-2d",
+            "path": "crates/math/math-geometry-2d"
+          },
+          {
+            "package": "moenarch-math-signal-core",
+            "path": "crates/math/math-signal-core"
+          },
+          {
+            "package": "moenarch-media-core",
+            "path": "crates/media/media-core"
+          },
+          {
+            "package": "moenarch-model-runtime",
+            "path": "crates/runtime/model-runtime"
+          },
+          {
+            "package": "moenarch-runtime-core",
+            "path": "crates/runtime/runtime-core"
+          },
+          {
+            "package": "moenarch-runtime-onnx",
+            "path": "crates/runtime/runtime-onnx"
+          },
+          {
+            "package": "moenarch-semantic-core",
+            "path": "crates/semantic/semantic-core"
+          }
+        ]
       }
     ]
   }

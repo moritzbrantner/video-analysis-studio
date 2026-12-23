@@ -15,20 +15,23 @@ surface, composition, and catalog directly.
 
 ## Local Development
 
+The Rust workspace builds on `audio-analysis`, `visual-analysis`, `nlp-stack` and
+`moenarch-foundation`. Some of their packages are not on crates.io, so the
+workspace only resolves with the source graph in `.coding-tooling.source-deps.json`
+active. It expects those repositories, plus `coding-tooling`, next to this one.
+
 ```bash
-gh auth setup-git
 bun install
-cargo check --workspace
-cargo test --workspace
+scripts/fetch-source-deps         # check out missing siblings at the pinned revisions
+bash scripts/source-deps activate # write the ignored .cargo/source-deps.toml
+cargo test -p studio-core -p studio-api
 bun dev
 ```
 
-The repository uses stable Rust, and the app-owned workflow catalog lives at
-`crates/studio-core/src/workflow_catalog.json`. Normal development does not
-require a sibling `rust-packages` checkout. Deliberate cross-repository
-co-development may use task-scoped exact source overrides against the canonical
-capability repository without making those source paths part of the committed
-distribution contract.
+`fetch-source-deps` never changes an existing checkout; it reports one that is not
+at the pinned revision. CI builds the same graph.
+
+The app-owned workflow catalog lives at `crates/studio-core/src/workflow_catalog.json`.
 
 During development, run the app with `bun dev`. It reads `config/runtime.json` at startup, starts the localhost API from that config, launches the desktop app against the shared UI dev server on the configured port, waits for that UI to come up, and opens the browser version to the same URL. The default UI dev port remains `8702`.
 
