@@ -193,8 +193,6 @@ export const defaultDashboardLayout: DashboardLayout = {
   ],
 };
 
-export const defaultDashboardWidgets = defaultDashboardLayout;
-
 const collectionDefaultDashboardLayout: DashboardLayout = {
   type: "split",
   id: "collection-default-root",
@@ -503,20 +501,6 @@ function reportKindForReport(report: StudioReport): ReportKind {
 
 function layoutsEqual(left: DashboardLayout, right: DashboardLayout): boolean {
   return JSON.stringify(left) === JSON.stringify(right);
-}
-
-export function addDashboardWidgetForDataKind(
-  dataKind: string,
-  layout: DashboardLayout,
-  onLayoutChange: (layout: DashboardLayout) => void,
-) {
-  const option = widgetOptions.find((candidate) => candidate.dataKinds.includes(dataKind as DashboardDataKind));
-  if (!option || containsWidget(layout, option.id)) {
-    return;
-  }
-
-  const firstWidgetId = widgetIdsForLayout(layout)[0];
-  onLayoutChange(firstWidgetId ? insertWidget(layout, firstWidgetId, option.id, "right") : widgetNode(option.id));
 }
 
 function DashboardLayoutNode({

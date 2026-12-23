@@ -25,18 +25,6 @@ export interface Cut {
   score?: number | null;
 }
 
-export interface MetricsStoreSnapshot {
-  keys?: string[];
-  rows?: Record<string, Record<string, number>>;
-}
-
-export interface DetectionResult {
-  scenes: Scene[];
-  cuts?: Cut[];
-  metrics?: MetricsStoreSnapshot;
-  frames_processed?: number;
-}
-
 export interface BoundingBox {
   x: number;
   y: number;

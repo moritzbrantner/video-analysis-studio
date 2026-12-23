@@ -9,7 +9,6 @@ import type {
   SceneReport,
   StudioReport,
   TranscriptSegmentReport,
-  YoutubeVideoReport,
 } from "../types";
 import { Badge, EmptyState, Panel } from "../shared/primitives";
 import { cn, formatSeconds, ratioPercent } from "../shared/utils";

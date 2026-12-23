@@ -18,7 +18,4 @@ export const workflowStarterTemplates = workflowSeedDefinitions.starterTemplates
   WorkflowSeedTemplate
 >;
 
-// Internal smoke-test fixtures for structural workflow graph coverage only.
-const basicWorkflowTestTemplates = workflowSeedDefinitions.basicTestTemplates;
-
 export const exampleWorkflowStarterTemplates = workflowSeedDefinitions.exampleStarterTemplates;

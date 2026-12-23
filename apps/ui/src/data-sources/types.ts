@@ -53,20 +53,6 @@ type LegacyDataSourcePortType =
   | "data_bucket"
   | "http_response";
 
-interface LegacyDataSourceEntry {
-  id: string;
-  name: string;
-  format?: string;
-  kind?: string;
-  type?: WorkflowTypeSpec | LegacyDataSourceSchema;
-  location?: string;
-  description?: string;
-  tags?: string[];
-  body?: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
 export interface ImportedDataSourceRecord {
   id: string;
   name: string;

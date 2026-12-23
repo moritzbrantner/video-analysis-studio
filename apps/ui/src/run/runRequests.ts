@@ -714,7 +714,6 @@ export function getRunValidation(
   inputModel?: WorkflowRunInputModel,
   workflowKind: WorkflowKindId = "youtube-video",
 ): string | null {
-  const isRedCars = workflowKind === "video-red-cars";
   const isSong = workflowKind === "song-analysis";
   const isSubtitle = workflowKind === "subtitle-generation";
   if (workflowKind === "image-similarity") {

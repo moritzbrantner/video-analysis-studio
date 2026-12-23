@@ -1,5 +1,4 @@
 import { CapabilityPanel } from "../models";
-import { DataBucketOverview } from "../data";
 import { MediaPreviewPanel } from "../media";
 import { Panel, StatCard } from "../shared/primitives";
 import { formatNumber } from "../shared/utils";
