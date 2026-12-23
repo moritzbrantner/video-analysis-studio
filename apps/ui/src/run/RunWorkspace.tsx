@@ -12,7 +12,6 @@ import {
   type DataSourceRecord,
   type TranscriptionCatalog,
   getWorkflowClient,
-  type WorkflowClient,
 } from "../api/client";
 import { useSystemDependenciesQuery } from "../api/queries";
 import { RunEventTimeline, RunNodeStatusPanel } from "./RunStatus";
@@ -369,26 +368,6 @@ function RunWorkflowPicker({
       </div>
     </section>
   );
-}
-
-export function fetchWorkflowReport(
-  client: WorkflowClient,
-  runId: string,
-  workflowKind: WorkflowKindId,
-): Promise<StudioReport> {
-  if (workflowKind === "youtube-collection") {
-    return client.getYoutubeCollectionReport(runId);
-  }
-  if (workflowKind === "video-red-cars") {
-    return client.getVideoRedCarsReport(runId);
-  }
-  if (workflowKind === "subtitle-generation") {
-    return client.getSubtitleGenerationReport(runId);
-  }
-  if (workflowKind === "song-analysis") {
-    return client.getSongAnalysisReport(runId);
-  }
-  return client.getYoutubeVideoReport(runId);
 }
 
 function DependencyStatusPanel() {

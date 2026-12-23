@@ -1,16 +1,6 @@
 import type React from "react";
 import { type Node, type Edge } from "@xyflow/react";
-import {
-  type VideoRedCarsRunRequest,
-  type YoutubeCollectionRunRequest,
-  type SongAnalysisRunRequest,
-  type SubtitleGenerationRunRequest,
-} from "../index";
-import {
-  type DashboardWidgetId,
-  type DashboardDataKind,
-  type DashboardLayout,
-} from "../ResultPageEditor";
+import type { DashboardWidgetId, DashboardDataKind, DashboardLayout } from "../dashboard/layout";
 import {
   type WorkflowSemanticKind,
   type PortKind as RustPortKind,
@@ -18,9 +8,8 @@ import {
   type WorkflowInputSurface,
   type WorkflowRuntimeValidation,
   type RunStatus,
-  type YoutubeRunRequest,
 } from "../api/client";
-import type { ImageSimilarityRunRequest, SourceMode, WorkflowKindId } from "../run/types";
+import type { SourceMode, WorkflowKindId, WorkflowRunRequest } from "../run/types";
 
 type JsonSchemaScalar = "number" | "boolean" | "null" | "any";
 
@@ -303,7 +292,7 @@ export interface SavedWorkflowRun {
   updatedAt: string;
   status: RunStatus;
   inputSummary: string;
-  request: YoutubeRunRequest | VideoRedCarsRunRequest | YoutubeCollectionRunRequest | SongAnalysisRunRequest | SubtitleGenerationRunRequest | ImageSimilarityRunRequest;
+  request: WorkflowRunRequest;
   backendRunId?: string;
   reportPath?: string;
   message?: string | null;

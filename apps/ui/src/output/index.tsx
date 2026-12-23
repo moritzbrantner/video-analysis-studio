@@ -30,33 +30,6 @@ const resultDatabaseName = "video-analysis-studio";
 const resultStoreName = "analysis-results";
 const storedResultsQueryKey = ["stored-results"] as const;
 
-export function ReportShell({
-  title = "Analysis Results",
-  subtitle,
-  actions,
-  children,
-}: {
-  title?: ReactNode;
-  subtitle?: ReactNode;
-  actions?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <main className="min-h-screen bg-zinc-50 text-zinc-950">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 sm:px-6 lg:px-8">
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-normal text-zinc-950">{title}</h1>
-            {subtitle && <p className="mt-1 text-sm text-zinc-600">{subtitle}</p>}
-          </div>
-          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-        </header>
-        {children}
-      </div>
-    </main>
-  );
-}
-
 export function JsonReportLoader<T>({
   onLoad,
   label = "Load JSON report",

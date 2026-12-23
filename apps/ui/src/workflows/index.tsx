@@ -1,39 +1,6 @@
-import type { TranscriptionReport, TranscriptSegmentReport, YoutubeVideoReport } from "../types";
-import { VideoSummaryCards, ScenePanel, ObservationList, EventList } from "../core";
-import { DataBucketOverview } from "../data";
-import { SourceSummary, AssetSummary } from "../ingest";
-import { CapabilityPanel, ModelObservationGrid } from "../models";
-import { ReportShell } from "../output";
-import { SplitPlanTable } from "../split";
+import type { TranscriptionReport, TranscriptSegmentReport } from "../types";
 import { Panel, EmptyState } from "../shared/primitives";
 import { cn, formatNumber, formatSeconds } from "../shared/utils";
-
-export function YoutubeVideoReportView({ report }: { report: YoutubeVideoReport }) {
-  return (
-    <ReportShell title="Video Analysis" subtitle={report.source.local_video}>
-      <VideoSummaryCards video={report.video} />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <SourceSummary source={report.source} />
-        <AssetSummary assets={report.assets} />
-      </div>
-      <CapabilityPanel capabilities={report.capabilities} />
-      <ScenePanel scenes={report.video.scenes} />
-      <div className="grid gap-4 xl:grid-cols-2">
-        <ObservationList observations={report.video.observations} title="Video Observations" />
-        <ModelObservationGrid observations={report.video.observations} />
-      </div>
-      <TranscriptPanel transcription={report.transcription} />
-      <div className="grid gap-4 xl:grid-cols-2">
-        <EventList events={report.audio.events} title={`Audio Events (${report.audio.status})`} />
-        <EventList events={report.text.events} title={`Text Events (${report.text.status})`} />
-      </div>
-      <DataBucketOverview buckets={report.data_buckets} />
-      <SplitPlanTable scenes={report.video.scenes} videoName={basename(report.source.local_video)} />
-    </ReportShell>
-  );
-}
-
-export const AnalysisDashboard = YoutubeVideoReportView;
 
 export function TranscriptPanel({
   transcription,
@@ -81,9 +48,4 @@ export function TranscriptPanel({
       )}
     </Panel>
   );
-}
-
-function basename(path: string): string {
-  const last = path.split(/[\\/]/).pop() ?? path;
-  return last.replace(/\.[^.]+$/, "") || "video";
 }

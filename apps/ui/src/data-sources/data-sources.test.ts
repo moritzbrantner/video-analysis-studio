@@ -10,7 +10,7 @@ import {
 import {
   createTypeDefinitionFromSource,
   parseWorkflowTypeSourceWithDefinitions,
-} from "../type-library/page";
+} from "../type-library/definitions";
 import { workflowTypesAssignable } from "../workflowTypeSpec";
 import { parseWorkflowTypeScriptType } from "../workflowTypeScript";
 

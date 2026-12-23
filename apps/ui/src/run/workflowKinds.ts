@@ -1,18 +1,11 @@
 import {
-  type VideoRedCarsRunRequest,
-  type YoutubeCollectionRunRequest,
-  type SongAnalysisRunRequest,
-  type SubtitleGenerationRunRequest,
-} from "../index";
-import { type YoutubeRunRequest } from "../api/client";
-import {
   isImageSimilarityRunRequest,
   isSongAnalysisRunRequest,
   isSubtitleGenerationRunRequest,
   isVideoRedCarsRunRequest,
   isYoutubeCollectionRunRequest,
 } from "./runGuards";
-import type { ImageSimilarityRunRequest, WorkflowKindId } from "./types";
+import type { WorkflowKindId, WorkflowRunRequest } from "./types";
 
 export const workflowKinds: Array<{
   id: WorkflowKindId;
@@ -102,7 +95,7 @@ export function inferWorkflowKindFromName(name: string): WorkflowKindId {
 }
 
 export function workflowKindFromRunRequest(
-  request: YoutubeRunRequest | VideoRedCarsRunRequest | YoutubeCollectionRunRequest | SongAnalysisRunRequest | SubtitleGenerationRunRequest | ImageSimilarityRunRequest,
+  request: WorkflowRunRequest,
 ): WorkflowKindId {
   if (isYoutubeCollectionRunRequest(request)) {
     return "youtube-collection";

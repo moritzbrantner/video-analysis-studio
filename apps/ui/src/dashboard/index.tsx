@@ -1,6 +1,7 @@
 import { CollectionDashboard } from "../collection";
 import { DataBucketOverview } from "../data";
-import { ResultPageEditor, type DashboardLayout, type DashboardWidgetBindingSummary } from "../ResultPageEditor";
+import { ResultPageEditor } from "./ResultPageEditor";
+import type { DashboardLayout, DashboardWidgetBindingSummary } from "./layout";
 import { Panel } from "../shared/primitives";
 import {
   isSongAnalysisReport,

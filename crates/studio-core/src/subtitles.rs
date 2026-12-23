@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use text_analysis_transcription::TranscriptSegment;
+use text_transcripts::{write_srt, TranscriptSegment};
 
 use crate::error::Result;
 use crate::media::{prepare_transcription_config, validate_local_file, validate_youtube_url};
@@ -155,6 +155,5 @@ fn write_srt_file(path: &Path, segments: &[crate::report::TranscriptSegmentRepor
             is_final: true,
         })
         .collect::<Vec<_>>();
-    text_analysis_transcription::write_srt(path, &segments)
-        .map_err(|err| crate::error::StudioError::Workflow(err.to_string()))
+    write_srt(path, &segments).map_err(|err| crate::error::StudioError::Workflow(err.to_string()))
 }

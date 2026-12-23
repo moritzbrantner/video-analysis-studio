@@ -1,6 +1,6 @@
 import { type Edge } from "@xyflow/react";
 import { dataSourceKindLabel } from "../data-sources/types";
-import { type TypeDefinition } from "../type-library/page";
+import type { TypeDefinition } from "../type-library/definitions";
 import { formatWorkflowTypeSpec } from "../workflowTypeSpec";
 import type { DataSourceEntry } from "../run/types";
 import { Field, Metric } from "../shared/controls";

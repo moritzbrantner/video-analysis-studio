@@ -154,11 +154,6 @@ export function clampedFixedPosition(x: number, y: number, width: number, height
   };
 }
 
-function basename(path: string): string {
-  const last = path.split(/[\\/]/).pop() ?? path;
-  return last.replace(/\.[^.]+$/, "") || "video";
-}
-
 export function shellQuote(value: string): string {
   if (/^[A-Za-z0-9_./:=+-]+$/.test(value)) {
     return value;

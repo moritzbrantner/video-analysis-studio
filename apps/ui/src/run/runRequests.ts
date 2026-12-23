@@ -29,6 +29,7 @@ import type {
   ImageSimilarityRunRequest,
   WorkflowKindId,
   WorkflowRunForm,
+  WorkflowRunRequest,
 } from "./types";
 import { defaultOutputForWorkflowKind, defaultWorkDirForWorkflowKind } from "./workflowKinds";
 import { effectiveSourceMode } from "./workflowRunInputs";
@@ -461,6 +462,25 @@ export function formFromImageSimilarityRunRequest(request: ImageSimilarityRunReq
   };
 }
 
+export function formFromRunRequest(request: WorkflowRunRequest, catalog?: TranscriptionCatalog | null): WorkflowRunForm {
+  if (isYoutubeCollectionRunRequest(request)) {
+    return formFromYoutubeCollectionRunRequest(request, catalog);
+  }
+  if (isVideoRedCarsRunRequest(request)) {
+    return formFromVideoRedCarsRunRequest(request);
+  }
+  if (isSubtitleGenerationRunRequest(request)) {
+    return formFromSubtitleGenerationRunRequest(request, catalog);
+  }
+  if (isSongAnalysisRunRequest(request)) {
+    return formFromSongAnalysisRunRequest(request, catalog);
+  }
+  if (isImageSimilarityRunRequest(request)) {
+    return formFromImageSimilarityRunRequest(request);
+  }
+  return formFromYoutubeRunRequest(request, catalog);
+}
+
 export function workflowInputSummaryFromForm(
   form: WorkflowRunForm,
   inputModel?: WorkflowRunInputModel,
@@ -679,7 +699,7 @@ export function workflowRunToCliRun(run: SavedWorkflowRun): CliRun {
 }
 
 function reportPathForRequest(
-  request: YoutubeRunRequest | VideoRedCarsRunRequest | YoutubeCollectionRunRequest | SongAnalysisRunRequest | SubtitleGenerationRunRequest | ImageSimilarityRunRequest,
+  request: WorkflowRunRequest,
 ): string {
   if (isYoutubeCollectionRunRequest(request)) {
     return request.work_dir ? `${request.work_dir.replace(/\/$/, "")}/collection-analysis.json` : "collection-analysis.json";
@@ -714,7 +734,6 @@ export function getRunValidation(
   inputModel?: WorkflowRunInputModel,
   workflowKind: WorkflowKindId = "youtube-video",
 ): string | null {
-  const isRedCars = workflowKind === "video-red-cars";
   const isSong = workflowKind === "song-analysis";
   const isSubtitle = workflowKind === "subtitle-generation";
   if (workflowKind === "image-similarity") {

@@ -1,10 +1,14 @@
 import {
+  type SongAnalysisRunRequest,
+  type SubtitleGenerationRunRequest,
   type TranscriptionEngine,
+  type VideoRedCarsRunRequest,
   type WhisperCppModel,
   type YoutubeCollectionManifest,
+  type YoutubeCollectionRunRequest,
 } from "../index";
 import { type ReportDashboardMode } from "../dashboard";
-import { type DataSourceRecord } from "../api/client";
+import { type DataSourceRecord, type YoutubeRunRequest } from "../api/client";
 
 export type WorkflowKindId =
   | "youtube-video"
@@ -75,3 +79,11 @@ export interface ImageSimilarityRunRequest {
   top_k: number;
   work_dir?: string | null;
 }
+
+export type WorkflowRunRequest =
+  | YoutubeRunRequest
+  | VideoRedCarsRunRequest
+  | YoutubeCollectionRunRequest
+  | SongAnalysisRunRequest
+  | SubtitleGenerationRunRequest
+  | ImageSimilarityRunRequest;

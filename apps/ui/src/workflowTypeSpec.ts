@@ -1,4 +1,5 @@
 import type { WorkflowObjectProperty, WorkflowTypeSpec } from "./api/client";
+import { isRecord } from "./shared/utils";
 
 export interface WorkflowTypeValidationIssue {
   path: string;
@@ -368,10 +369,6 @@ function isWorkflowObjectProperty(value: unknown): value is WorkflowObjectProper
 
 function compareCanonicalTypeSpec(left: WorkflowTypeSpec, right: WorkflowTypeSpec): number {
   return JSON.stringify(left).localeCompare(JSON.stringify(right));
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {

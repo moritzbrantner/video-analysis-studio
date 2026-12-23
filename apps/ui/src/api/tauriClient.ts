@@ -6,7 +6,6 @@ import type {
   TranscriptionCatalog,
   WorkflowCatalog,
   WorkflowClient,
-  YoutubeRunRequest,
 } from "./client";
 import {
   isSongAnalysisReport,

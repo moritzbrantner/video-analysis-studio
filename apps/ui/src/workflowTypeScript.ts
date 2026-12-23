@@ -88,10 +88,6 @@ export function parseWorkflowTypeScriptType(source: string, preferredName?: stri
   return parseTypeNode(selected.type, context);
 }
 
-export function workflowTypeSpecFromTsSource(source: string): WorkflowTypeSpec {
-  return parseWorkflowTypeScriptType(source);
-}
-
 export function formatWorkflowTypeScriptType(spec: WorkflowTypeSpec): string {
   return `type WorkflowType = ${formatType(spec)};\n`;
 }
