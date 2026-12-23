@@ -2,9 +2,8 @@
 
 ## Development Runtime
 
-- Use port `8702` for the UI dev server.
-- Treat `8702` as reserved for this app during development.
-- Do not switch to a different port unless the user explicitly asks for it.
+- `config/runtime.json` owns hosts and ports. Read them through `crates/studio-api/src/runtime_config.rs` or `scripts/runtime-config.mjs`; keep the two validating the same rules.
+- The UI dev server runs on `8702`, which is reserved for this app. Do not change it unless the user asks.
 
 ## Cross-repository dependencies
 

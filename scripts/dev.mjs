@@ -4,6 +4,7 @@ import {
   devApiTokenFilePath,
   readOrCreateDevApiToken,
   readRuntimeConfig,
+  repoRoot,
   studioApiBaseUrl,
   uiDevUrl,
 } from "./runtime-config.mjs";
@@ -32,7 +33,7 @@ const apiProcess = spawn(
   ],
   {
     stdio: "inherit",
-    cwd: process.cwd(),
+    cwd: repoRoot,
     env: {
       ...process.env,
       STUDIO_API_TOKEN: apiToken,
@@ -58,7 +59,7 @@ try {
 
 desktopProcess = spawn("bun", ["./scripts/desktop-dev.mjs"], {
   stdio: "inherit",
-  cwd: process.cwd(),
+  cwd: repoRoot,
   env: {
     ...process.env,
     STUDIO_API_TOKEN: apiToken,

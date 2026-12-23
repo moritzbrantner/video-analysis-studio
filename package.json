@@ -8,6 +8,7 @@
   "scripts": {
     "check:architecture": "python3 scripts/check_dependency_boundaries.py",
     "dev": "bun ./scripts/dev.mjs",
+    "scripts:test": "bun test ./scripts",
     "api:dev": "cargo run -p studio-api -- --data-dir ./studio-data",
     "ui:dev": "bun run --cwd apps/ui dev",
     "ui:build": "bun run --cwd apps/ui build",

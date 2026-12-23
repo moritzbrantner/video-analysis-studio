@@ -1,9 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
-import { readRuntimeConfig } from "../../scripts/runtime-config.mjs";
+import { readRuntimeConfig, uiE2eUrl } from "../../scripts/runtime-config.mjs";
 
 const runtimeConfig = readRuntimeConfig();
-const e2eBaseUrl = `http://${runtimeConfig.ui.e2eHost}:${runtimeConfig.ui.devPort}`;
-const e2eCommand = `VITE_DISABLE_DEV_SEEDS=1 bun run dev -- --host ${runtimeConfig.ui.e2eHost} --port ${runtimeConfig.ui.devPort}`;
+const e2eBaseUrl = uiE2eUrl(runtimeConfig);
+const e2eCommand = `VITE_DISABLE_DEV_SEEDS=1 bun run dev -- --host ${runtimeConfig.ui.e2eHost} --port ${runtimeConfig.ui.e2ePort}`;
 
 export default defineConfig({
   testDir: "./src",

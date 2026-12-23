@@ -33,12 +33,31 @@ at the pinned revision. CI builds the same graph.
 
 The app-owned workflow catalog lives at `crates/studio-core/src/workflow_catalog.json`.
 
-During development, run the app with `bun dev`. It reads `config/runtime.json` at startup, starts the localhost API from that config, launches the desktop app against the shared UI dev server on the configured port, waits for that UI to come up, and opens the browser version to the same URL. The default UI dev port remains `8702`.
+`bun dev` starts the API, the UI dev server and the desktop shell, then opens the
+UI in a browser. `bun run api:dev` starts only the API, `bun run desktop:dev` only
+the desktop shell with the UI dev server.
 
-If you need the backend separately, use `bun run api:dev`.
+## Configuration
 
-If you only need the desktop shell with the same shared UI dev server, use `bun run desktop:dev`.
+`config/runtime.json` owns the development hosts and ports. The API, the dev
+scripts, Vite and Playwright all read it and stop with the file and field name if
+it is invalid.
 
-The API host and port, UI dev port, and UI test port all come from `config/runtime.json`. The browser UI uses the same startup config for its default API base URL. `VITE_STUDIO_API_URL` can still override the API URL when needed.
+| Field | Default | Used for |
+| --- | --- | --- |
+| `api.host`, `api.port` | `127.0.0.1`, `5179` | API bind address (an IP address) and the UI's API URL |
+| `ui.host`, `ui.devPort` | `0.0.0.0`, `8702` | UI dev server; the API accepts its origin |
+| `ui.e2eHost`, `ui.e2ePort` | `127.0.0.1`, `4173` | UI server that Playwright starts; the API accepts its origin |
+
+If you change `ui.devPort`, change `build.devUrl` in
+`apps/desktop/src-tauri/tauri.conf.json` too; `bun run scripts:test` checks it.
+
+| Environment variable | Effect |
+| --- | --- |
+| `STUDIO_API_TOKEN` | API token; otherwise one is created in `studio-data/dev-api-token` |
+| `VITE_STUDIO_API_URL`, `VITE_STUDIO_API_TOKEN` | API URL and token built into the browser UI |
+| `VIDEO_ANALYSIS_MODEL_DIR` | Model cache; default `$XDG_CACHE_HOME/video-analysis/models` |
+
+`cargo run -p studio-api -- --help` lists the API's own flags.
 
 Runtime workflow output is written to the ignored `workflow-output/` directory by default. Committed example reports live under `fixtures/workflow-output/` so local analysis runs do not create repository noise.
