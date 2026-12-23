@@ -2,10 +2,10 @@ use std::env;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use serde::{Deserialize, Serialize};
-use text_analysis_transcription::{
+use audio_analysis_transcription::{
     whisper_cpp_catalog, whisper_cpp_system_info, WhisperCppCatalog,
 };
+use serde::{Deserialize, Serialize};
 
 use crate::youtube::ExternalCommandConfig;
 use crate::youtube::TranscriptionEngine;

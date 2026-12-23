@@ -14,9 +14,12 @@ pub use manifest::{
     discover_youtube_collection_manifest, MetadataDepth, YoutubeCollectionManifest,
     YoutubeCollectionManifestItem, YoutubeCollectionManifestRequest, YoutubeCollectionSource,
 };
+pub(crate) use request::{
+    default_min_scene_len, default_scene_threshold, default_visual_sample_every,
+    validate_scene_options,
+};
 pub use request::{
     ExternalCommandConfig, ModelCommandConfig, SourceSpec, TranscriptionConfig,
-    TranscriptionEngine, YoutubeRunOptions, YoutubeRunRequest, DEFAULT_MIN_SCENE_LEN,
-    DEFAULT_SCENE_THRESHOLD, DEFAULT_VISUAL_SAMPLE_EVERY,
+    TranscriptionEngine, YoutubeRunOptions, YoutubeRunRequest,
 };
 pub use video::run_youtube_video_workflow;

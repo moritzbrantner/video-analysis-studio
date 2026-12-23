@@ -3,11 +3,11 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output, Stdio};
 use std::time::Duration;
 
+use audio_analysis_transcription::{
+    NativeWhisperCppTranscriber, WhisperCppPhase, WhisperCppProgressEvent,
+};
 use serde::Serialize;
 use serde_json::Value;
-use text_analysis_transcription::{
-    WhisperCppPhase, WhisperCppProgressEvent, WhisperCppTranscriber,
-};
 use video_analysis_ffmpeg::extract_wav;
 
 use crate::error::{Result, StudioError};
@@ -41,6 +41,18 @@ pub(crate) fn download_youtube_video_to_dir(
     fs::create_dir_all(media_dir)?;
 
     let output_template = media_dir.join(format!("{output_stem}.%(ext)s"));
+    run_yt_dlp(url, &output_template, cancellation)?.ok_or_else(|| {
+        StudioError::Workflow("yt-dlp completed but no output file was found".to_string())
+    })
+}
+
+/// Downloads one video as MP4. Returns the file yt-dlp reported, or `None` when
+/// it succeeded without naming a file that exists.
+pub(crate) fn run_yt_dlp(
+    url: &str,
+    output_template: &Path,
+    cancellation: &RunCancellationToken,
+) -> Result<Option<PathBuf>> {
     let mut command = Command::new("yt-dlp");
     command
         .arg("--no-playlist")
@@ -49,7 +61,7 @@ pub(crate) fn download_youtube_video_to_dir(
         .arg("--print")
         .arg("after_move:filepath")
         .arg("-o")
-        .arg(&output_template)
+        .arg(output_template)
         .arg(url);
     let output = run_output_with_cancel(command, cancellation)?;
 
@@ -60,16 +72,11 @@ pub(crate) fn download_youtube_video_to_dir(
         )));
     }
 
-    for line in String::from_utf8_lossy(&output.stdout).lines().rev() {
-        let path = PathBuf::from(line.trim());
-        if path.exists() {
-            return Ok(path);
-        }
-    }
-
-    Err(StudioError::Workflow(
-        "yt-dlp completed but no output file was found".to_string(),
-    ))
+    Ok(String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .rev()
+        .map(|line| PathBuf::from(line.trim()))
+        .find(|path| path.exists()))
 }
 
 pub(crate) fn extract_transcription_wav(media_path: &Path, work_dir: &Path) -> Result<PathBuf> {
@@ -214,9 +221,9 @@ fn run_whisper_cpp_transcriber(
     progress: &mut dyn FnMut(WhisperCppProgressEvent),
 ) -> Result<(TranscriptionReport, PathBuf)> {
     cancellation.check()?;
-    let mut transcriber = WhisperCppTranscriber::new(config.whisper_cpp.clone());
+    let mut transcriber = NativeWhisperCppTranscriber::new(config.whisper_cpp.clone());
     let parsed = transcriber
-        .transcribe_with_progress(audio_path, progress)
+        .transcribe_file_with_progress(audio_path, progress)
         .map_err(|error| StudioError::Workflow(error.to_string()))?;
     cancellation.check()?;
     Ok((

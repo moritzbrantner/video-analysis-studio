@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
+use video_analysis_core::BoundingBox;
 
 fn default_video_red_target_object() -> String {
     "car".to_string()
@@ -128,6 +129,17 @@ pub struct RegionReport {
     pub y: u32,
     pub width: u32,
     pub height: u32,
+}
+
+impl From<BoundingBox> for RegionReport {
+    fn from(region: BoundingBox) -> Self {
+        Self {
+            x: region.x,
+            y: region.y,
+            width: region.width,
+            height: region.height,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

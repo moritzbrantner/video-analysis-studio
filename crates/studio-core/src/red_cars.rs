@@ -2,7 +2,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use model_runtime::{DownloadedModel, ModelBundle, ModelBundleStore};
 use serde::{Deserialize, Serialize};
@@ -17,15 +16,15 @@ use video_analysis_segmentation::default_sam2_model_spec;
 
 use crate::error::{Result, StudioError};
 use crate::report::{
-    AssetReport, CapabilityReport, ObservationReport, RegionReport, SourceReport,
-    VideoRedCarsReport, VideoRedCarsSceneReport, VideoRedCarsVideoReport,
+    AssetReport, CapabilityReport, ObservationReport, SourceReport, VideoRedCarsReport,
+    VideoRedCarsSceneReport, VideoRedCarsVideoReport,
 };
 use crate::run_manager::{RunCancellationToken, WorkflowProgress};
 use crate::system::resolve_command;
-use crate::workflow_support::run_output_with_cancel;
+use crate::workflow_support::run_yt_dlp;
 use crate::youtube::{
-    ExternalCommandConfig, SourceSpec, DEFAULT_MIN_SCENE_LEN, DEFAULT_SCENE_THRESHOLD,
-    DEFAULT_VISUAL_SAMPLE_EVERY,
+    default_min_scene_len, default_scene_threshold, default_visual_sample_every,
+    validate_scene_options, ExternalCommandConfig, SourceSpec,
 };
 
 const DEFAULT_TRACK_IOU: f32 = 0.5;
@@ -57,21 +56,11 @@ impl VideoRedCarsRunRequest {
             SourceSpec::YoutubeUrl { url } => crate::media::validate_youtube_url(url),
             SourceSpec::LocalFile { path } => crate::media::validate_local_file(path),
         }?;
-        if !self.scene_threshold.is_finite() || self.scene_threshold <= 0.0 {
-            return Err(StudioError::InvalidRequest(
-                "scene_threshold must be finite and positive".to_string(),
-            ));
-        }
-        if self.min_scene_len == 0 {
-            return Err(StudioError::InvalidRequest(
-                "min_scene_len must be positive".to_string(),
-            ));
-        }
-        if self.visual_sample_every == 0 {
-            return Err(StudioError::InvalidRequest(
-                "visual_sample_every must be positive".to_string(),
-            ));
-        }
+        validate_scene_options(
+            self.scene_threshold,
+            self.min_scene_len,
+            self.visual_sample_every,
+        )?;
         if self.target_object.trim().is_empty() {
             return Err(StudioError::InvalidRequest(
                 "target_object must not be empty".to_string(),
@@ -434,7 +423,7 @@ fn red_observations_for_frame(
                 label: Some(red_target_label(target_object)),
                 text: prediction.text,
                 score: prediction.score,
-                region: Some(region_report(region)),
+                region: Some(region.into()),
                 track_id: None,
                 attributes,
             },
@@ -559,27 +548,6 @@ fn bbox_iou(left: BoundingBox, right: BoundingBox) -> f32 {
     intersection / (left_area + right_area - intersection)
 }
 
-fn region_report(region: BoundingBox) -> RegionReport {
-    RegionReport {
-        x: region.x,
-        y: region.y,
-        width: region.width,
-        height: region.height,
-    }
-}
-
-fn default_scene_threshold() -> f32 {
-    DEFAULT_SCENE_THRESHOLD
-}
-
-fn default_min_scene_len() -> u64 {
-    DEFAULT_MIN_SCENE_LEN
-}
-
-fn default_visual_sample_every() -> u64 {
-    DEFAULT_VISUAL_SAMPLE_EVERY
-}
-
 fn default_target_object() -> String {
     DEFAULT_TARGET_OBJECT.to_string()
 }
@@ -598,32 +566,9 @@ fn download_youtube_video(
     }
 
     let output_template = work_dir.join("youtube-video.%(ext)s");
-    let mut command = Command::new("yt-dlp");
-    command
-        .arg("--no-playlist")
-        .arg("--merge-output-format")
-        .arg("mp4")
-        .arg("--print")
-        .arg("after_move:filepath")
-        .arg("-o")
-        .arg(&output_template)
-        .arg(url);
-    let output = run_output_with_cancel(command, cancellation)?;
-
-    if !output.status.success() {
-        return Err(StudioError::Workflow(format!(
-            "yt-dlp failed: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        )));
+    if let Some(path) = run_yt_dlp(url, &output_template, cancellation)? {
+        return Ok(path);
     }
-
-    for line in String::from_utf8_lossy(&output.stdout).lines().rev() {
-        let path = PathBuf::from(line.trim());
-        if path.exists() {
-            return Ok(path);
-        }
-    }
-
     find_downloaded_video(work_dir).ok_or_else(|| {
         StudioError::Workflow("yt-dlp completed but no downloaded video was found".to_string())
     })
@@ -680,10 +625,10 @@ mod tests {
                 path: PathBuf::from("traffic.mp4"),
             },
             work_dir: None,
-            scene_threshold: DEFAULT_SCENE_THRESHOLD,
-            min_scene_len: DEFAULT_MIN_SCENE_LEN,
+            scene_threshold: default_scene_threshold(),
+            min_scene_len: default_min_scene_len(),
             max_frames: None,
-            visual_sample_every: DEFAULT_VISUAL_SAMPLE_EVERY,
+            visual_sample_every: default_visual_sample_every(),
             target_object: DEFAULT_TARGET_OBJECT.to_string(),
             vehicle_detector: ExternalCommandConfig {
                 command: PathBuf::new(),
@@ -701,10 +646,10 @@ mod tests {
                 path: PathBuf::from("traffic.mp4"),
             },
             work_dir: None,
-            scene_threshold: DEFAULT_SCENE_THRESHOLD,
-            min_scene_len: DEFAULT_MIN_SCENE_LEN,
+            scene_threshold: default_scene_threshold(),
+            min_scene_len: default_min_scene_len(),
             max_frames: None,
-            visual_sample_every: DEFAULT_VISUAL_SAMPLE_EVERY,
+            visual_sample_every: default_visual_sample_every(),
             target_object: "truck".to_string(),
             vehicle_detector: ExternalCommandConfig {
                 command: PathBuf::new(),

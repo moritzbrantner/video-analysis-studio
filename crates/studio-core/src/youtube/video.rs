@@ -4,10 +4,9 @@ use std::path::{Path, PathBuf};
 
 use audio_analysis_processing::AudioEnergyAnalyzer;
 use model_runtime::{DownloadedModel, HuggingFaceModelSpec, ModelTask};
-use text_analysis_transcription::{segment_to_owned_text_segment, TranscriptSegment};
+use text_transcripts::{segment_to_owned_text_segment, TranscriptSegment};
 use video_analysis_core::{
-    AnalysisEvent, BoundingBox, Observation, ObservationKind, RealtimeVideoPipeline,
-    SampledVideoAnalyzer,
+    AnalysisEvent, Observation, ObservationKind, RealtimeVideoPipeline, SampledVideoAnalyzer,
 };
 use video_analysis_data::{
     BucketAggregator, BucketConfig, DataBucket, DataRecord, DataStreamKind, StreamSummary,
@@ -380,7 +379,7 @@ fn observation_report(observation: &Observation) -> ObservationReport {
         label: observation.label.clone(),
         text: observation.text.clone(),
         score: observation.score,
-        region: observation.region.map(region_report),
+        region: observation.region.map(RegionReport::from),
         track_id: observation.track_id.clone(),
         attributes: observation.attributes.clone(),
     }
@@ -393,15 +392,6 @@ fn observation_kind_name(kind: &ObservationKind) -> String {
         ObservationKind::Object => "object".to_string(),
         ObservationKind::Scene => "scene".to_string(),
         ObservationKind::Custom(value) => value.clone(),
-    }
-}
-
-fn region_report(region: BoundingBox) -> RegionReport {
-    RegionReport {
-        x: region.x,
-        y: region.y,
-        width: region.width,
-        height: region.height,
     }
 }
 

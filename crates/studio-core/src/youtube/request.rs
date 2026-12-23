@@ -1,14 +1,14 @@
 use std::path::{Path, PathBuf};
 
+use audio_analysis_transcription::WhisperCppConfig;
 use serde::{Deserialize, Serialize};
-use text_analysis_transcription::WhisperCppConfig;
 
 use crate::error::{Result, StudioError};
 use crate::media::{validate_local_file, validate_youtube_url};
 
-pub const DEFAULT_SCENE_THRESHOLD: f32 = 27.0;
-pub const DEFAULT_MIN_SCENE_LEN: u64 = 15;
-pub const DEFAULT_VISUAL_SAMPLE_EVERY: u64 = 30;
+const DEFAULT_SCENE_THRESHOLD: f32 = 27.0;
+const DEFAULT_MIN_SCENE_LEN: u64 = 15;
+const DEFAULT_VISUAL_SAMPLE_EVERY: u64 = 30;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -122,21 +122,11 @@ impl YoutubeRunRequest {
     }
 
     pub fn validate(&self) -> Result<()> {
-        if !self.scene_threshold.is_finite() || self.scene_threshold <= 0.0 {
-            return Err(StudioError::InvalidRequest(
-                "scene_threshold must be finite and positive".to_string(),
-            ));
-        }
-        if self.min_scene_len == 0 {
-            return Err(StudioError::InvalidRequest(
-                "min_scene_len must be positive".to_string(),
-            ));
-        }
-        if self.visual_sample_every == 0 {
-            return Err(StudioError::InvalidRequest(
-                "visual_sample_every must be positive".to_string(),
-            ));
-        }
+        validate_scene_options(
+            self.scene_threshold,
+            self.min_scene_len,
+            self.visual_sample_every,
+        )?;
         match &self.source {
             SourceSpec::YoutubeUrl { url } => validate_youtube_url(url),
             SourceSpec::LocalFile { path } => validate_local_file(path),
@@ -180,22 +170,11 @@ impl Default for YoutubeRunOptions {
 
 impl YoutubeRunOptions {
     pub fn validate(&self) -> Result<()> {
-        if !self.scene_threshold.is_finite() || self.scene_threshold <= 0.0 {
-            return Err(StudioError::InvalidRequest(
-                "scene_threshold must be finite and positive".to_string(),
-            ));
-        }
-        if self.min_scene_len == 0 {
-            return Err(StudioError::InvalidRequest(
-                "min_scene_len must be positive".to_string(),
-            ));
-        }
-        if self.visual_sample_every == 0 {
-            return Err(StudioError::InvalidRequest(
-                "visual_sample_every must be positive".to_string(),
-            ));
-        }
-        Ok(())
+        validate_scene_options(
+            self.scene_threshold,
+            self.min_scene_len,
+            self.visual_sample_every,
+        )
     }
 
     pub(super) fn to_request(&self, source: SourceSpec, work_dir: PathBuf) -> YoutubeRunRequest {
@@ -212,14 +191,38 @@ impl YoutubeRunOptions {
     }
 }
 
-fn default_scene_threshold() -> f32 {
+pub(crate) fn default_scene_threshold() -> f32 {
     DEFAULT_SCENE_THRESHOLD
 }
 
-fn default_min_scene_len() -> u64 {
+pub(crate) fn default_min_scene_len() -> u64 {
     DEFAULT_MIN_SCENE_LEN
 }
 
-fn default_visual_sample_every() -> u64 {
+pub(crate) fn default_visual_sample_every() -> u64 {
     DEFAULT_VISUAL_SAMPLE_EVERY
+}
+
+/// Limits shared by every request that cuts scenes and samples frames.
+pub(crate) fn validate_scene_options(
+    scene_threshold: f32,
+    min_scene_len: u64,
+    visual_sample_every: u64,
+) -> Result<()> {
+    if !scene_threshold.is_finite() || scene_threshold <= 0.0 {
+        return Err(StudioError::InvalidRequest(
+            "scene_threshold must be finite and positive".to_string(),
+        ));
+    }
+    if min_scene_len == 0 {
+        return Err(StudioError::InvalidRequest(
+            "min_scene_len must be positive".to_string(),
+        ));
+    }
+    if visual_sample_every == 0 {
+        return Err(StudioError::InvalidRequest(
+            "visual_sample_every must be positive".to_string(),
+        ));
+    }
+    Ok(())
 }
