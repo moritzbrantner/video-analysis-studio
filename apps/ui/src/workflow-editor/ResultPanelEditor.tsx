@@ -5,8 +5,8 @@ import {
   type DashboardWidgetId,
   type DashboardDataKind,
   dashboardWidgetLabel,
-} from "../ResultPageEditor";
-import { type TypeDefinition } from "../type-library/page";
+} from "../dashboard/layout";
+import type { TypeDefinition } from "../type-library/definitions";
 import type { DataSourceEntry, WorkflowKindId } from "../run/types";
 import { Field } from "../shared/controls";
 import { CloseIcon, RefreshIcon } from "../shared/icons";

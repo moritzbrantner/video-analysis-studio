@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { type Edge } from "@xyflow/react";
-import { type TypeDefinition } from "../type-library/page";
+import type { TypeDefinition } from "../type-library/definitions";
 import { type WorkflowTypeSpec } from "../api/client";
 import { formatWorkflowTypeSpecJson } from "../workflowTypeSpec";
 import { formatWorkflowTypeScriptType } from "../workflowTypeScript";

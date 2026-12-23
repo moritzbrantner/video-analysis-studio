@@ -9,7 +9,7 @@ import {
   type DashboardLayout,
   type DashboardWidgetId,
   type ReportKind,
-} from "./ResultPageEditor";
+} from "./layout";
 
 describe("dashboard layout helpers", () => {
   test("song report options include song-compatible widgets", () => {

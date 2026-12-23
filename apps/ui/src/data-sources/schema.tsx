@@ -4,10 +4,7 @@ import type { WorkflowTypeSpec } from "../api/client";
 import { formatWorkflowTypeSpec, formatWorkflowTypeSpecJson, isWorkflowTypeSpec } from "../workflowTypeSpec";
 import { formatWorkflowTypeScriptType, parseWorkflowTypeScriptType } from "../workflowTypeScript";
 import { cn } from "../shared/utils";
-import {
-  parseWorkflowTypeSourceWithDefinitions,
-  type TypeDefinition,
-} from "../type-library/page";
+import { parseWorkflowTypeSourceWithDefinitions, type TypeDefinition } from "../type-library/definitions";
 
 type WorkflowTypeEditorMode = "typescript" | "json";
 

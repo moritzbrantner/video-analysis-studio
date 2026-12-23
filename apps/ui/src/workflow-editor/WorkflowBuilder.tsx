@@ -15,7 +15,7 @@ import {
   Background,
   Controls,
 } from "@xyflow/react";
-import { type TypeDefinition } from "../type-library/page";
+import type { TypeDefinition } from "../type-library/definitions";
 import { type WorkflowCatalog as RustWorkflowCatalog } from "../api/client";
 import { encodeWorkflowSharePayload, workflowShareUrl } from "../workflowShare";
 import type { DataSourceEntry, WorkflowKindId } from "../run/types";

@@ -6,11 +6,7 @@ import {
   type SongAnalysisRunRequest,
   type SubtitleGenerationRunRequest,
 } from "../index";
-import {
-  type DashboardWidgetId,
-  type DashboardDataKind,
-  type DashboardLayout,
-} from "../ResultPageEditor";
+import type { DashboardWidgetId, DashboardDataKind, DashboardLayout } from "../dashboard/layout";
 import {
   type WorkflowSemanticKind,
   type PortKind as RustPortKind,

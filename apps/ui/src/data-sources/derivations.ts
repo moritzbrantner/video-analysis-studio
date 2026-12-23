@@ -1,4 +1,4 @@
-import type { DataSourceKind, DataSourceRecord } from "../api/client";
+import type { DataSourceKind, DataSourceOrigin, DataSourceRecord } from "../api/client";
 import type { DataSourceReference } from "./references";
 
 export interface DataSourceDeleteBlockers {
@@ -7,6 +7,12 @@ export interface DataSourceDeleteBlockers {
 }
 
 export function isDerivedDataSource(record: DataSourceRecord): boolean {
+  return record.origin.mode === "derived_view";
+}
+
+export function isDerivedOriginRecord<T extends { origin: DataSourceOrigin }>(
+  record: T,
+): record is T & { origin: Extract<DataSourceOrigin, { mode: "derived_view" }> } {
   return record.origin.mode === "derived_view";
 }
 

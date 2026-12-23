@@ -1,5 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect, useCallback } from "react";
-import { type TypeDefinition } from "../type-library/page";
+import type { TypeDefinition } from "../type-library/definitions";
 import type { WorkflowKindId } from "../run/types";
 import { workflowKindName, workflowKinds } from "../run/workflowKinds";
 import { Field, Metric } from "../shared/controls";

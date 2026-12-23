@@ -1,4 +1,4 @@
-import { type TypeDefinition } from "../type-library/page";
+import type { TypeDefinition } from "../type-library/definitions";
 import { formatWorkflowTypeSpec } from "../workflowTypeSpec";
 import { Field, Metric } from "../shared/controls";
 import { CloseIcon, PlusIcon } from "../shared/icons";

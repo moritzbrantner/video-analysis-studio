@@ -10,11 +10,7 @@ import {
   type SongAnalysisRunRequest,
 } from "../index";
 import { sampleReport } from "../sampleReport";
-import {
-  type DashboardLayout,
-  defaultDashboardLayout,
-  sanitizeDashboardLayout,
-} from "../ResultPageEditor";
+import { type DashboardLayout, defaultDashboardLayout, sanitizeDashboardLayout } from "../dashboard/layout";
 import { ReportDashboard } from "../dashboard";
 import { loadLegacyLocalDataSources, clearLegacyLocalDataSources } from "../data-sources/types";
 import { DataSourcesPage as WorkspaceDataSourcesPage } from "../data-sources/page";
@@ -22,8 +18,9 @@ import {
   type TypeDefinition,
   loadTypeDefinitions,
   persistTypeDefinitions,
-  TypeLibraryPage,
-} from "../type-library/page";
+} from "../type-library/definitions";
+import { TypeLibraryPage } from "../type-library/page";
+import { isDerivedOriginRecord } from "../data-sources/derivations";
 import { collectDataSourceReferences } from "../data-sources/references";
 import {
   type RunRecord,
@@ -39,7 +36,6 @@ import {
   type RunStatus,
   type YoutubeRunRequest,
   waitForRunCompletion,
-  type DataSourceOrigin,
 } from "../api/client";
 import { normalizeRunEvents, appendRunEvent } from "../runEvents";
 import {
@@ -1622,10 +1618,4 @@ export function App() {
       </div>
     </main>
   );
-}
-
-function isDerivedOriginRecord<T extends { origin: DataSourceOrigin }>(
-  record: T,
-): record is T & { origin: Extract<DataSourceOrigin, { mode: "derived_view" }> } {
-  return record.origin.mode === "derived_view";
 }

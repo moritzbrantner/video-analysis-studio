@@ -7,8 +7,8 @@ import {
   type DashboardWidgetId,
   type DashboardDataKind,
   type DashboardWidgetBindingSummary,
-} from "../ResultPageEditor";
-import { type TypeDefinition } from "../type-library/page";
+} from "../dashboard/layout";
+import type { TypeDefinition } from "../type-library/definitions";
 import { type WorkflowTypeSpec } from "../api/client";
 import { workflowTypeSignature } from "../workflowTypeSpec";
 import type { DataSourceEntry, WorkflowKindId } from "../run/types";
