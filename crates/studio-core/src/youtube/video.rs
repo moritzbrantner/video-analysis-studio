@@ -14,7 +14,7 @@ use video_analysis_data::{
 use video_analysis_detectors::ContentDetector;
 use video_analysis_ffmpeg::{FfmpegAudioSource, FfmpegAudioSourceOptions, FfmpegVideoSource};
 use video_analysis_ingest::{AudioFrameSource, VideoFrameSource};
-use video_analysis_models::{ExternalCommandModel, ModelVideoAnalyzer};
+use video_analysis_models::{ExternalCommandModel, ModelTextAnalyzer, ModelVideoAnalyzer};
 
 use super::request::{SourceSpec, YoutubeRunRequest};
 use crate::error::Result;
@@ -24,7 +24,6 @@ use crate::report::{
     VideoReport, YoutubeVideoReport,
 };
 use crate::run_manager::{RunCancellationToken, WorkflowProgress};
-use crate::transcript_events::TranscriptAnalyzer;
 use crate::workflow_support::{
     display_path, download_youtube_video, transcribe_media, write_json_report,
 };
@@ -323,16 +322,18 @@ fn analyze_transcript_text(
         });
     }
 
-    let mut analyzer = TranscriptAnalyzer::new(request.models.text.as_ref().map(|command| {
-        ExternalCommandModel::new(
+    let mut analyzer = request.models.text.as_ref().map(|command| {
+        let model = ExternalCommandModel::new(
             &command.command,
             downloaded_external_model(
                 "text-command",
                 ModelTask::Custom("text_classification".to_string()),
             ),
         )
-        .args(command.args.clone())
-    }));
+        .args(command.args.clone());
+        ModelTextAnalyzer::new("transcript_text_model", model)
+    });
+    let mut events = Vec::new();
 
     for segment in &transcription.segments {
         let owned = segment_to_owned_text_segment(&TranscriptSegment {
@@ -351,13 +352,24 @@ fn analyze_transcript_text(
             DataRecord::text_segment("transcript", &segment_ref),
             data_buckets,
         )?;
-        analyzer.process_segment(&segment_ref)?;
+        if let Some(analyzer) = &mut analyzer {
+            events.extend(analyzer.analyze_segment(&segment_ref)?);
+        }
+    }
+
+    if analyzer.is_none() {
+        return Ok(TextReport {
+            status: "skipped".to_string(),
+            segments_processed: 0,
+            events: Vec::new(),
+            message: Some("text model command is not configured".to_string()),
+        });
     }
 
     Ok(TextReport {
         status: "completed".to_string(),
         segments_processed: transcription.segments.len() as u64,
-        events: analyzer.events().iter().map(event_report).collect(),
+        events: events.iter().map(event_report).collect(),
         message: None,
     })
 }

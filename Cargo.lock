@@ -4776,7 +4776,6 @@ dependencies = [
  "moenarch-audio-analysis-recognition",
  "moenarch-audio-analysis-transcription",
  "moenarch-model-runtime 0.1.0",
- "moenarch-text-core",
  "moenarch-text-transcripts",
  "moenarch-video-analysis-core",
  "moenarch-video-analysis-data",

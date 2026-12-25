@@ -18,7 +18,6 @@ audio-analysis-recognition = { package = "moenarch-audio-analysis-recognition", 
 audio-analysis-transcription = { package = "moenarch-audio-analysis-transcription", version = "0.2" }
 # Same major line as visual-analysis, whose model types studio-core hands over.
 model-runtime = { package = "moenarch-model-runtime", version = "0.1" }
-text-core = { package = "moenarch-text-core", version = "0.1" }
 text-transcripts = { package = "moenarch-text-transcripts", version = "0.1" }
 video-analysis-core = { package = "moenarch-video-analysis-core", version = "0.1" }
 video-analysis-data = { package = "moenarch-video-analysis-data", version = "0.1" }
