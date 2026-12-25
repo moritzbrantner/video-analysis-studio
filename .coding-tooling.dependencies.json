@@ -26,7 +26,7 @@
       "relation": "capability"
     }
   ],
-  "maxExactSourceRepositories": 3,
+  "maxExactSourceRepositories": 4,
   "maxPackagesPerSourceRepository": 7,
   "legacyRepositories": {
     "moritzbrantner/rust-packages": "moritzbrantner/visual-analysis"

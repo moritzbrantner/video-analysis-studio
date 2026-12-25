@@ -10,7 +10,6 @@ mod subtitles;
 mod system;
 #[cfg(test)]
 mod test_support;
-mod transcript_events;
 mod workflow_catalog;
 mod workflow_support;
 mod youtube;

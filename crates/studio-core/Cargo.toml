@@ -18,7 +18,6 @@ audio-analysis-processing.workspace = true
 audio-analysis-recognition.workspace = true
 audio-analysis-transcription.workspace = true
 model-runtime.workspace = true
-text-core.workspace = true
 text-transcripts.workspace = true
 video-analysis-core.workspace = true
 video-analysis-data.workspace = true
