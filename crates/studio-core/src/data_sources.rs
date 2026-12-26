@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use chrono::{DateTime, TimeZone, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -60,8 +60,8 @@ pub struct DataSourceRecord {
     #[serde(default)]
     pub body: String,
     pub origin: DataSourceOrigin,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -171,7 +171,7 @@ impl DataSourceCatalog {
                 input.id
             )));
         }
-        let now = Utc::now();
+        let now = Timestamp::now();
         let record = normalize_root_record(input, now);
         self.data_sources.push(record.clone());
         self.sort_records();
@@ -199,7 +199,7 @@ impl DataSourceCatalog {
         }
 
         let current = self.data_sources[index].clone();
-        let updated_at = Utc::now();
+        let updated_at = Timestamp::now();
         let next = match &current.origin {
             DataSourceOrigin::Root => {
                 normalize_root_record_with_timestamps(input, current.created_at, updated_at)
@@ -288,7 +288,7 @@ impl DataSourceCatalog {
                 input.id, parent.id
             )));
         }
-        let now = Utc::now();
+        let now = Timestamp::now();
         let record = normalize_derived_record(
             input.id,
             input.name,
@@ -329,7 +329,7 @@ impl DataSourceCatalog {
         &mut self,
         parent_id: &str,
         next_kind: DataSourceKind,
-        updated_at: DateTime<Utc>,
+        updated_at: Timestamp,
     ) {
         let mut changed_child_ids = Vec::new();
         for record in &mut self.data_sources {
@@ -354,8 +354,8 @@ struct DerivedRecordOptions {
     parent_id: String,
     derivation_kind: DataSourceDerivationKind,
     summary: Option<String>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: Timestamp,
+    updated_at: Timestamp,
 }
 
 pub fn data_source_catalog_path(data_dir: &Path) -> PathBuf {
@@ -420,7 +420,7 @@ pub fn migrate_legacy_data_sources(value: &Value) -> Result<Vec<DataSourceRecord
     let candidates = legacy_candidates(value).ok_or_else(|| {
         StudioError::InvalidRequest("no data sources found in legacy payload".to_string())
     })?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     candidates
         .iter()
         .map(|candidate| migrate_legacy_entry(candidate, now))
@@ -438,7 +438,7 @@ fn legacy_candidates(value: &Value) -> Option<&Vec<Value>> {
     }
 }
 
-fn migrate_legacy_entry(value: &Value, timestamp: DateTime<Utc>) -> Result<DataSourceRecord> {
+fn migrate_legacy_entry(value: &Value, timestamp: Timestamp) -> Result<DataSourceRecord> {
     let object = value.as_object().ok_or_else(|| {
         StudioError::InvalidRequest("legacy data source must be an object".to_string())
     })?;
@@ -506,11 +506,10 @@ fn migrate_legacy_entry(value: &Value, timestamp: DateTime<Utc>) -> Result<DataS
     })
 }
 
-fn parse_legacy_timestamp(value: Option<&Value>) -> Option<DateTime<Utc>> {
+fn parse_legacy_timestamp(value: Option<&Value>) -> Option<Timestamp> {
     value
         .and_then(Value::as_str)
-        .and_then(|raw| DateTime::parse_from_rfc3339(raw).ok())
-        .map(|timestamp| timestamp.with_timezone(&Utc))
+        .and_then(|raw| raw.parse::<Timestamp>().ok())
 }
 
 fn parse_kind_value(value: Option<&Value>) -> DataSourceKind {
@@ -715,14 +714,14 @@ fn port_type_to_workflow_type(port_type: &str) -> WorkflowTypeSpec {
     }
 }
 
-fn normalize_root_record(input: DataSourceUpsert, now: DateTime<Utc>) -> DataSourceRecord {
+fn normalize_root_record(input: DataSourceUpsert, now: Timestamp) -> DataSourceRecord {
     normalize_root_record_with_timestamps(input, now, now)
 }
 
 fn normalize_root_record_with_timestamps(
     input: DataSourceUpsert,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: Timestamp,
+    updated_at: Timestamp,
 ) -> DataSourceRecord {
     DataSourceRecord {
         id: input.id.trim().to_string(),
@@ -815,10 +814,7 @@ fn default_linux_pictures_data_source() -> Option<DataSourceRecord> {
         if !pictures_dir.is_dir() {
             return None;
         }
-        let now = Utc
-            .with_ymd_and_hms(1970, 1, 1, 0, 0, 0)
-            .single()
-            .unwrap_or_else(Utc::now);
+        let now = Timestamp::UNIX_EPOCH;
         Some(DataSourceRecord {
             id: LINUX_PICTURES_DATA_SOURCE_ID.to_string(),
             name: "Pictures".to_string(),
@@ -1089,8 +1085,8 @@ mod tests {
             tags: Vec::new(),
             body: String::new(),
             origin: DataSourceOrigin::Root,
-            created_at: Utc::now(),
-            updated_at: Utc::now(),
+            created_at: Timestamp::now(),
+            updated_at: Timestamp::now(),
         }]);
 
         let record = records.iter().find(|record| record.id == "images").unwrap();

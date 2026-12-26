@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use audio_analysis_recognition::FingerprintRecord;
-use chrono::Utc;
+use jiff::Timestamp;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -445,13 +445,8 @@ fn import_catalog_item(
         StudioError::Workflow("fpcalc completed but no fingerprint was returned".to_string())
     })?;
     let chunks = run_fpcalc(&media_path, true)?;
-    let track_id = format!(
-        "track-{}",
-        Utc::now()
-            .timestamp_nanos_opt()
-            .unwrap_or_else(|| Utc::now().timestamp_micros())
-    );
-    let now = Utc::now().to_rfc3339();
+    let track_id = format!("track-{}", Timestamp::now().as_nanosecond());
+    let now = Timestamp::now().to_string();
     conn.execute(
         "INSERT INTO tracks (
             track_id, title, artist, album, isrc, source_uri, duration_seconds,

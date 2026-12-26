@@ -1,7 +1,7 @@
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use rusqlite::{params, Connection};
 use uuid::Uuid;
 
@@ -79,10 +79,10 @@ impl RunStore {
                 enum_string(record.status)?,
                 record.work_dir.to_string_lossy().to_string(),
                 record.report_path.to_string_lossy().to_string(),
-                record.created_at.to_rfc3339(),
-                record.updated_at.to_rfc3339(),
-                record.started_at.map(|value| value.to_rfc3339()),
-                record.finished_at.map(|value| value.to_rfc3339()),
+                record.created_at.to_string(),
+                record.updated_at.to_string(),
+                record.started_at.map(|value| value.to_string()),
+                record.finished_at.map(|value| value.to_string()),
                 record.message.as_deref(),
             ],
         )?;
@@ -98,7 +98,7 @@ impl RunStore {
                 event.run_id.to_string(),
                 enum_string(event.status)?,
                 event.message.as_str(),
-                event.timestamp.to_rfc3339(),
+                event.timestamp.to_string(),
                 event.node.as_deref(),
                 event.phase.as_deref(),
                 event.progress,
@@ -250,18 +250,12 @@ fn parse_uuid(value: &str) -> rusqlite::Result<Uuid> {
     })
 }
 
-fn parse_datetime(value: &str) -> rusqlite::Result<DateTime<Utc>> {
-    DateTime::parse_from_rfc3339(value)
-        .map(|value| value.with_timezone(&Utc))
-        .map_err(|error| {
-            rusqlite::Error::FromSqlConversionFailure(
-                0,
-                rusqlite::types::Type::Text,
-                Box::new(error),
-            )
-        })
+fn parse_datetime(value: &str) -> rusqlite::Result<Timestamp> {
+    value.parse::<Timestamp>().map_err(|error| {
+        rusqlite::Error::FromSqlConversionFailure(0, rusqlite::types::Type::Text, Box::new(error))
+    })
 }
 
-fn parse_optional_datetime(value: Option<String>) -> rusqlite::Result<Option<DateTime<Utc>>> {
+fn parse_optional_datetime(value: Option<String>) -> rusqlite::Result<Option<Timestamp>> {
     value.as_deref().map(parse_datetime).transpose()
 }
