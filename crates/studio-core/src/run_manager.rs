@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use tokio::sync::{broadcast, Mutex};
 use uuid::Uuid;
@@ -56,10 +56,10 @@ pub struct RunRecord {
     pub status: RunStatus,
     pub work_dir: PathBuf,
     pub report_path: PathBuf,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
-    pub started_at: Option<DateTime<Utc>>,
-    pub finished_at: Option<DateTime<Utc>>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+    pub started_at: Option<Timestamp>,
+    pub finished_at: Option<Timestamp>,
     pub message: Option<String>,
 }
 
@@ -68,7 +68,7 @@ pub struct RunEvent {
     pub run_id: RunId,
     pub status: RunStatus,
     pub message: String,
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     #[serde(default)]
     pub node: Option<String>,
     #[serde(default)]
@@ -182,7 +182,7 @@ impl RunManager {
         let run_id = Uuid::new_v4();
         let work_dir = request.resolved_work_dir(&self.data_dir, run_id);
         let report_path = work_dir.join("analysis.json");
-        let now = Utc::now();
+        let now = Timestamp::now();
         let record = RunRecord {
             run_id,
             workflow: WorkflowKind::YoutubeVideo,
@@ -287,7 +287,7 @@ impl RunManager {
         let run_id = Uuid::new_v4();
         let work_dir = request.resolved_work_dir(&self.data_dir, run_id);
         let report_path = work_dir.join("video-red-cars.json");
-        let now = Utc::now();
+        let now = Timestamp::now();
         let record = RunRecord {
             run_id,
             workflow: WorkflowKind::VideoRedCars,
@@ -389,7 +389,7 @@ impl RunManager {
         let run_id = Uuid::new_v4();
         let work_dir = request.resolved_work_dir(&self.data_dir, run_id);
         let report_path = work_dir.join("collection-analysis.json");
-        let now = Utc::now();
+        let now = Timestamp::now();
         let record = RunRecord {
             run_id,
             workflow: WorkflowKind::YoutubeCollection,
@@ -493,7 +493,7 @@ impl RunManager {
         let work_dir = request.resolved_work_dir(&self.data_dir, run_id);
         let report_path = work_dir.join("song-analysis.json");
         let data_dir = self.data_dir.clone();
-        let now = Utc::now();
+        let now = Timestamp::now();
         let record = RunRecord {
             run_id,
             workflow: WorkflowKind::SongAnalysis,
@@ -596,7 +596,7 @@ impl RunManager {
         let run_id = Uuid::new_v4();
         let work_dir = request.resolved_work_dir(&self.data_dir, run_id);
         let report_path = work_dir.join("subtitle-generation.json");
-        let now = Utc::now();
+        let now = Timestamp::now();
         let record = RunRecord {
             run_id,
             workflow: WorkflowKind::SubtitleGeneration,
@@ -746,7 +746,7 @@ impl RunManager {
             return Ok(());
         }
         state.cancellation.cancel();
-        let now = Utc::now();
+        let now = Timestamp::now();
         state.record.status = RunStatus::Canceled;
         state.record.updated_at = now;
         state.record.finished_at = Some(now);
@@ -842,7 +842,7 @@ impl RunManager {
         if state.record.status == RunStatus::Canceled {
             return;
         }
-        let now = Utc::now();
+        let now = Timestamp::now();
         state.record.status = status;
         state.record.updated_at = now;
         state.record.message = message;
@@ -865,7 +865,7 @@ impl RunManager {
         if state.record.status == RunStatus::Canceled {
             return;
         }
-        let now = Utc::now();
+        let now = Timestamp::now();
         state.record.status = RunStatus::Canceled;
         state.record.updated_at = now;
         state.record.finished_at = Some(now);
@@ -939,7 +939,7 @@ impl RunManager {
                 run_id,
                 status,
                 message: message.into(),
-                timestamp: Utc::now(),
+                timestamp: Timestamp::now(),
                 node,
                 phase,
                 progress,
@@ -980,7 +980,7 @@ fn hydrate_run_states(run_store: &RunStore) -> HashMap<RunId, RunState> {
     for (mut record, mut history) in states {
         let (events, _) = broadcast::channel(128);
         if matches!(record.status, RunStatus::Pending | RunStatus::Running) {
-            let now = Utc::now();
+            let now = Timestamp::now();
             record.status = RunStatus::Failed;
             record.updated_at = now;
             record.finished_at = Some(now);
@@ -1109,7 +1109,7 @@ mod tests {
     async fn running_run_is_marked_failed_after_restart() {
         let dir = tempdir().unwrap();
         let run_id = Uuid::new_v4();
-        let now = Utc::now();
+        let now = Timestamp::now();
         let store = RunStore::new(dir.path());
         store
             .save_run(&RunRecord {
@@ -1177,7 +1177,7 @@ mod tests {
                 run_id,
                 status: RunStatus::Running,
                 message: "downloading whisper.cpp model `base.en`".to_string(),
-                timestamp: Utc::now(),
+                timestamp: Timestamp::now(),
                 node: Some("transcription".to_string()),
                 phase: Some("downloading_model".to_string()),
                 progress: Some(0.12),
@@ -1189,7 +1189,7 @@ mod tests {
                 run_id,
                 status: RunStatus::Running,
                 message: "downloading whisper.cpp model `base.en`".to_string(),
-                timestamp: Utc::now(),
+                timestamp: Timestamp::now(),
                 node: Some("transcription".to_string()),
                 phase: Some("downloading_model".to_string()),
                 progress: Some(0.38),
